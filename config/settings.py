@@ -7,7 +7,10 @@ import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+# Vercel sets VERCEL=1 in builds and functions; it uses project env vars, never a .env file.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+if not ON_VERCEL:
+    load_dotenv(BASE_DIR / ".env")
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -15,8 +18,12 @@ def env_bool(name: str, default: bool = False) -> bool:
 
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key")
-DEBUG = env_bool("DJANGO_DEBUG", True)
-ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",") if h]
+DEBUG = env_bool("DJANGO_DEBUG", not ON_VERCEL)
+ALLOWED_HOSTS = [
+    h
+    for h in os.environ.get("DJANGO_ALLOWED_HOSTS", ".vercel.app" if ON_VERCEL else "*").split(",")
+    if h
+]
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
@@ -70,7 +77,8 @@ def database_config(url: str | None) -> dict:
 
 DATABASES = {"default": database_config(os.environ.get("DATABASE_URL"))}
 
-_redis_url = os.environ.get("REDIS_URL") or None
+# REDIS_URL (Docker, Upstash) or KV_URL (older Vercel KV / Upstash integrations).
+_redis_url = os.environ.get("REDIS_URL") or os.environ.get("KV_URL") or None
 CACHES = {
     "default": (
         {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": _redis_url}
@@ -91,7 +99,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # WhiteNoise serves static files (planner page) when DEBUG is off, e.g. in Docker.
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+    # On Vercel, collectstatic runs at build time and the CDN serves the files.
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if ON_VERCEL
+        else "whitenoise.storage.CompressedStaticFilesStorage"
+    },
 }
 
 REST_FRAMEWORK = {

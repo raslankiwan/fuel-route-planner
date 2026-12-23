@@ -10,3 +10,6 @@ htmlcov/
 .hypothesis/
 staticfiles/
 .DS_Store
+.vercel/
+.env.local
+*.bundle
