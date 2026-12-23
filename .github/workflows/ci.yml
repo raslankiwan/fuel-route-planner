@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python manage.py check
+      - run: uv run pytest
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack (web + Postgres + Redis)
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Smoke test
+        run: |
+          curl -fsS http://localhost:8000/healthz | tee /dev/stderr | grep -q '"status":"ok"'
+          curl -fsS "http://localhost:8000/api/v1/places/?q=chicago&limit=1" | grep -q "Chicago, IL"
+          curl -fsS http://localhost:8000/ | grep -q "Fuel Route Planner"
+          curl -fsS -o /dev/null http://localhost:8000/static/routing/planner.js
+          # No ORS key in CI: planning must fail cleanly with 503, not crash.
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
+            -d '{"start":"Chicago, IL","finish":"Denver, CO"}' http://localhost:8000/api/v1/route-plan/)" = "503"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
+        if: always()

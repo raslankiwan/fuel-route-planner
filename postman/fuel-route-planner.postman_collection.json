@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "Fuel Route Planner",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Spotter assessment: cheapest fuel stops along a US route."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Short trip, empty tank",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Omaha, NE\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "2. Same trip, full tank (no stops)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Omaha, NE\",\n  \"current_fuel_pct\": 100\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "3. Cross-country, empty tank",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "4. Cross-country with 2 stops",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"New York, NY\",\n  \"stops\": [\n    \"Chicago, IL\",\n    \"Denver, CO\"\n  ],\n  \"finish\": \"Los Angeles, CA\",\n  \"current_fuel_pct\": 40\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "5. Repeat of #3 (cached: 0 routing calls)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "5b. Cross-country, cheapest fuel at any cost (stop_cost 0)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\",\n  \"stop_cost\": 0\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/"
+      }
+    },
+    {
+      "name": "6. Coordinates input",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": {\n    \"lat\": 41.8781,\n    \"lon\": -87.6298\n  },\n  \"finish\": \"39.7392,-104.9903\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "7. GET form",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route-plan/?start=Chicago, IL&finish=Denver, CO&stops=Omaha, NE&current_fuel_pct=25",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route-plan",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "finish",
+              "value": "Denver, CO"
+            },
+            {
+              "key": "stops",
+              "value": "Omaha, NE"
+            },
+            {
+              "key": "current_fuel_pct",
+              "value": "25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Error: unknown city (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Atlantis, ZZ\",\n  \"finish\": \"Denver, CO\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "9. Error: too many stops (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Denver, CO\",\n  \"stops\": [\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\",\n    \"Omaha, NE\"\n  ]\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "10. Error: fuel out of range (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Denver, CO\",\n  \"current_fuel_pct\": 150\n}"
+        },
+        "url": "{{base_url}}/api/v1/route-plan/",
+        "description": ""
+      }
+    },
+    {
+      "name": "11. Places autocomplete",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/places/?q=san an&limit=5",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "places",
+            ""
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "san an"
+            },
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

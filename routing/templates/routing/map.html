@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Route plan · {{ plan.start.label }} → {{ plan.finish.label }}</title>
+  {% include "routing/_head.html" %}
+</head>
+<body class="map-page">
+  <header><h1>{{ plan.start.label }} → {{ plan.finish.label }}</h1><span>Fuel route plan</span></header>
+  <main>
+    <div id="map"></div>
+    <div id="summary"></div>
+    <div id="stops"></div>
+  </main>
+  {{ plan|json_script:"plan-data" }}
+  <script>
+    const plan = JSON.parse(document.getElementById("plan-data").textContent);
+    const map = FuelMap.createMap("map");
+    FuelMap.drawPlan(map, plan);
+    document.getElementById("summary").innerHTML = FuelMap.summaryHtml(plan);
+    document.getElementById("stops").innerHTML = FuelMap.stopsTableHtml(plan);
+  </script>
+</body>
+</html>

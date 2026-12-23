@@ -1,0 +1,48 @@
+[project]
+name = "fuel-route-planner"
+version = "1.0.0"
+description = "Django API that plans the cheapest fuel stops along a US driving route."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "Django==6.1.3",
+    "djangorestframework>=3.18,<4",
+    "numpy>=2.1",
+    "scipy>=1.14",
+    "requests>=2.32",
+    "python-dotenv>=1.0",
+    "dj-database-url>=2.3",
+    "gunicorn>=23.0",
+    "whitenoise>=6.8",
+    "psycopg[binary]>=3.2",
+    "redis>=5.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "pytest-cov>=6.0",
+    "responses>=0.25",
+    "hypothesis>=6.120",
+    "ruff>=0.8",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+addopts = "-q --cov=routing --cov=config --cov-branch --cov-report=term-missing --cov-fail-under=95"
+# collectstatic only runs in the Docker build; WhiteNoise warns when staticfiles/ is absent.
+filterwarnings = ["ignore:No directory at:UserWarning"]
+
+[tool.coverage.run]
+omit = ["*/migrations/*", "config/asgi.py", "config/wsgi.py", "manage.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "DJ"]
+# Explicit if/else reads better than a ternary for the commented optimizer branches.
+ignore = ["SIM108"]
