@@ -105,7 +105,10 @@ def _parse(payload: dict, n_points: int) -> Route:
 
 def _request(points: list[tuple[float, float]], profile: str) -> dict:
     if not settings.ORS_API_KEY:
-        raise RoutingNotConfigured("ORS_API_KEY is not set; add it to .env.")
+        raise RoutingNotConfigured(
+            "ORS_API_KEY is not set: add it to .env locally, or to the host's environment "
+            "variables (e.g. Vercel project settings)."
+        )
     url = f"{settings.ORS_BASE_URL}/v2/directions/{profile}/geojson"
     body = {
         "coordinates": [[lon, lat] for lat, lon in points],

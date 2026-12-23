@@ -1,5 +1,11 @@
 # Fuel Route Planner
 
+**Live demo:** https://fuel-route-planner-eight.vercel.app (planner page) ·
+[health](https://fuel-route-planner-eight.vercel.app/healthz) ·
+[example plan](https://fuel-route-planner-eight.vercel.app/api/v1/route-plan/?start=Chicago,%20IL&finish=Denver,%20CO)
+
+[![CI](https://github.com/raslankiwan/fuel-route-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/raslankiwan/fuel-route-planner/actions/workflows/ci.yml)
+
 A Django API that plans a truck route between US locations and picks where to refuel so the
 trip costs as little as possible. Vehicle: 500-mile range, 10 mpg (50-gallon tank). Fuel prices
 come from the provided price file (6,626 US truck stops).
@@ -24,7 +30,8 @@ make test                    # 116 tests, ~99% coverage (CI fails under 95%)
 ```
 
 Open http://127.0.0.1:8000 for the planner page, or import
-`postman/fuel-route-planner.postman_collection.json`.
+`postman/fuel-route-planner.postman_collection.json` (its `base_url` variable points at the live
+deployment; set it to `http://127.0.0.1:8000` for a local run).
 
 ### With Docker
 

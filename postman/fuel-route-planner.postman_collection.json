@@ -2,12 +2,13 @@
   "info": {
     "name": "Fuel Route Planner",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Spotter assessment: cheapest fuel stops along a US route."
+    "description": "Spotter assessment: cheapest fuel stops along a US route. base_url points at the live Vercel deployment; change it to http://127.0.0.1:8000 for a local run."
   },
   "variable": [
     {
       "key": "base_url",
-      "value": "http://127.0.0.1:8000"
+      "value": "https://fuel-route-planner-eight.vercel.app",
+      "description": "Live deployment. Use http://127.0.0.1:8000 for a local run."
     }
   ],
   "item": [
