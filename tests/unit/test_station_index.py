@@ -30,3 +30,12 @@ def test_rebuilds_when_version_changes(make_stations, django_assert_num_queries)
 def test_empty_table_raises():
     with pytest.raises(StationDataMissing):
         station_index.get_index()
+
+
+@pytest.mark.django_db
+def test_csv_source_needs_no_database(settings, django_assert_num_queries):
+    settings.STATIONS_SOURCE = "csv"
+    with django_assert_num_queries(0):
+        idx = station_index.get_index()
+    assert len(idx) == 6626 and idx.version == station_index.CSV_VERSION
+    assert station_index.get_index() is idx

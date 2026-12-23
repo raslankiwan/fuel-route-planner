@@ -43,10 +43,20 @@ def test_local_defaults(monkeypatch):
     assert "whitenoise" in s.STORAGES["staticfiles"]["BACKEND"]
 
 
-def test_build_requires_database_url(monkeypatch, capsys):
+def test_build_without_database_uses_csv(monkeypatch, capsys):
     monkeypatch.delenv("DATABASE_URL", raising=False)
-    assert vercel_build.main() == 1
-    assert "DATABASE_URL" in capsys.readouterr().err
+    with mock.patch("django.core.management.call_command") as call:
+        assert vercel_build.main() == 0
+    call.assert_not_called()
+    assert "stations_geocoded.csv" in capsys.readouterr().out
+
+
+def test_vercel_without_database_reads_csv(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("STATIONS_SOURCE", raising=False)
+    assert reload_settings(monkeypatch, VERCEL="1").STATIONS_SOURCE == "csv"
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:p@db:5432/fuel")
+    assert reload_settings(monkeypatch, VERCEL="1").STATIONS_SOURCE == "db"
 
 
 def test_build_migrates_and_loads(monkeypatch):

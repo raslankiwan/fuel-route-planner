@@ -52,13 +52,16 @@ Make targets: `make up`, `make down`, `make logs`, `make docker-test`.
 The app runs as a Vercel Function with Vercel's zero-config Django support
 (`[tool.vercel]` in `pyproject.toml`, `vercel.json`).
 
-1. Import the GitHub repo in Vercel (New Project). No build settings to change.
-2. In the project's **Storage** tab, add **Neon Postgres** (sets `DATABASE_URL`) and, recommended,
-   **Upstash Redis** (sets `REDIS_URL`/`KV_URL`) so all instances share the route and plan cache.
-3. Add environment variables: `ORS_API_KEY`, `DJANGO_SECRET_KEY` (long random string) and
+1. Import the repo in Vercel (New Project). No build settings to change.
+2. Add environment variables: `ORS_API_KEY`, `DJANGO_SECRET_KEY` (long random string) and
    `DJANGO_SECURE_SSL=1`.
-4. Deploy. The build step (`vercel_build.py`) runs migrations and loads the stations once;
-   Vercel runs `collectstatic` and serves static files from its CDN.
+3. Deploy.
+
+No database is needed: on Vercel the station index loads from `data/stations_geocoded.csv`
+(the request path only reads station data). To use Postgres instead, add Neon in the
+project's **Storage** tab (sets `DATABASE_URL`); the build step (`vercel_build.py`) then runs
+migrations and loads the stations. Adding **Upstash Redis** (sets `REDIS_URL`/`KV_URL`) shares the
+route and plan cache across instances.
 
 On Vercel, `DEBUG` defaults to off and `ALLOWED_HOSTS` to `.vercel.app` (set
 `DJANGO_ALLOWED_HOSTS` for a custom domain). Without Redis each instance keeps its own cache, so a

@@ -4,10 +4,12 @@ The request path never touches the database: the index is built once per process
 and rebuilt only when `load_stations` bumps the data version in the cache.
 """
 
+import csv
 import threading
 from dataclasses import dataclass
 
 import numpy as np
+from django.conf import settings
 from django.core.cache import cache
 
 from ..models import FuelStation
@@ -72,7 +74,30 @@ _lock = threading.Lock()
 _index: StationIndex | None = None
 
 
+CSV_VERSION = "csv"
+
+
+def rows_from_csv(path) -> list[tuple]:
+    """The same columns as the database query (FIELDS), read from the geocoded CSV."""
+    with open(path, newline="", encoding="utf-8") as f:
+        return [
+            (
+                int(r["opis_id"]),
+                r["name"],
+                r["address"],
+                r["city"],
+                r["state"],
+                float(r["price"]),
+                float(r["lat"]),
+                float(r["lon"]),
+            )
+            for r in csv.DictReader(f)
+        ]
+
+
 def current_version() -> str | None:
+    if settings.STATIONS_SOURCE == "csv":
+        return CSV_VERSION
     return cache.get(VERSION_KEY)
 
 
@@ -84,7 +109,10 @@ def get_index() -> StationIndex:
         return _index
     with _lock:
         if _index is None or _index.version != version:
-            rows = list(FuelStation.objects.order_by().values_list(*FIELDS))
+            if settings.STATIONS_SOURCE == "csv":
+                rows = rows_from_csv(settings.STATIONS_CSV)
+            else:
+                rows = list(FuelStation.objects.order_by().values_list(*FIELDS))
             _index = StationIndex.from_rows(rows, version)
     return _index
 

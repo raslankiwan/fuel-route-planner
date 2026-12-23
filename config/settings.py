@@ -144,6 +144,11 @@ GAZETTEER_CSV = DATA_DIR / "us_cities.csv"
 CITY_OVERRIDES_CSV = DATA_DIR / "city_overrides.csv"
 RAW_PRICES_CSV = DATA_DIR / "fuel-prices.csv"
 STATIONS_CSV = DATA_DIR / "stations_geocoded.csv"
+# Where the in-memory station index loads from: "db" (FuelStation table) or "csv"
+# (data/stations_geocoded.csv, read-only). Serverless deploys without a database use "csv".
+STATIONS_SOURCE = os.environ.get(
+    "STATIONS_SOURCE", "csv" if ON_VERCEL and not os.environ.get("DATABASE_URL") else "db"
+)
 
 LOGGING = {
     "version": 1,
